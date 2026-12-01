@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 
 import {
   Grid,
@@ -12,8 +12,15 @@ import {
   Button
 } from '@mui/material'
 
+import { getAllBooks } from '../slices/bookSlice'
+
 const FeaturedBooks = () => {
+  const dispatch = useDispatch()
   const books = useSelector((state) => state.books.books)
+
+  useEffect(() => {
+    dispatch(getAllBooks())
+  }, [dispatch])
   const [showAllBooks, setShowAllBooks] = useState(false)
 
   const toggleShowAllBooks = () => {

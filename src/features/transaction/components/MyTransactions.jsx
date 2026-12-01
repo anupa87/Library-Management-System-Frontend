@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
 
 import {
   Box,
@@ -20,28 +19,38 @@ import MuiAlert from '@mui/material/Alert'
 
 import { getAllTransactions, returnBook } from '../slices/transactionSlice'
 
+const LOAN_DAYS = 30
+
 const MyTransactions = () => {
   const dispatch = useDispatch()
-  const navigate = useNavigate()
 
   const transactions = useSelector((state) => state.transactions.transactions)
-  const selectedTransaction = useSelector((state) => state.transactions.selectedTransaction)
-  const currentUser = useSelector((state) => state.auth.currentUser)
   const status = useSelector((state) => state.transactions.status)
   const error = useSelector((state) => state.transactions.error)
-
-  const [filteredTransactions, setFilteredTransactions] = useState([])
   const [isSnackbarOpen, setIsSnackbarOpen] = useState(false)
 
   useEffect(() => {
-    if (status === 'idle') {
-      dispatch(getAllTransactions())
-    }
-  }, [dispatch, status])
+    dispatch(getAllTransactions())
+  }, [dispatch])
 
-  if (status === 'loading') {
+  // The API only returns the signed-in user's loans; show the ones not yet returned
+  const filteredTransactions = transactions.filter((t) => t.status === 'BORROWED')
+
+  const getReturnDate = (borrowedDate) => {
+    const due = new Date(borrowedDate)
+    due.setDate(due.getDate() + LOAN_DAYS)
+    return due.toISOString().split('T')[0]
+  }
+
+  const handleReturn = async (transactionId) => {
+    await dispatch(returnBook({ transactionId }))
+    dispatch(getAllTransactions())
+    setIsSnackbarOpen(true)
+  }
+
+  if (status === 'loading' && transactions.length === 0) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
+      <Box display="flex" justifyContent="center" alignItems="center" height="50vh">
         <CircularProgress />
       </Box>
     )
@@ -53,44 +62,6 @@ const MyTransactions = () => {
         Error: {error}
       </Typography>
     )
-  }
-
-  useEffect(() => {
-    // Filter transactions for the current user
-    const userTransactions = transactions.filter((transaction) => {
-      if (transaction.user && transaction.user.userId) {
-        return transaction.user.userId === currentUser.userId
-      }
-      return false // Filter out transactions with undefined user or userId
-    })
-    setFilteredTransactions(userTransactions)
-  }, [transactions, currentUser])
-
-  const getReturnDate = (borrowedDate) => {
-    const borrowed = new Date(borrowedDate)
-    borrowed.setDate(borrowed.getDate() + 30)
-
-    const returnDateString = borrowed.toISOString().split('T')[0]
-    return returnDateString
-  }
-
-  const handleReturn = () => {
-    const updatedTransaction = {
-      ...selectedTransaction,
-      returnedDate: new Date().toISOString(),
-      isBorrowed: false
-    }
-    dispatch(
-      returnBook({
-        transactionId: selectedTransaction.transactionId,
-        updatedTransaction
-      })
-    )
-    setIsSnackbarOpen(true)
-    setTimeout(() => {
-      setIsSnackbarOpen(false)
-      navigate('/my_account')
-    }, 3000)
   }
 
   return (
@@ -119,7 +90,7 @@ const MyTransactions = () => {
                 <TableCell>{transaction.borrowedDate}</TableCell>
                 <TableCell>{getReturnDate(transaction.borrowedDate)}</TableCell>
                 <TableCell>
-                  {getReturnDate(transaction.borrowedDate) < new Date().toISOString() ? (
+                  {getReturnDate(transaction.borrowedDate) < new Date().toISOString().split('T')[0] ? (
                     <span style={{ color: 'red' }}>OVERDUE</span>
                   ) : (
                     <span style={{ color: 'green' }}>VALID</span>
@@ -137,7 +108,10 @@ const MyTransactions = () => {
           </TableBody>
         </Table>
       )}
-      <Snackbar open={isSnackbarOpen} autoHideDuration={3000}>
+      <Snackbar
+        open={isSnackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setIsSnackbarOpen(false)}>
         <MuiAlert elevation={6} variant="filled" severity="success">
           Book returned successfully!
         </MuiAlert>

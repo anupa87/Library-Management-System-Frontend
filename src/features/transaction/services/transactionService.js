@@ -4,7 +4,6 @@ const transactionService = {
   borrowBook: async (borrowData) => {
     try {
       const response = await api.post('/transactions/borrow', borrowData)
-      const updatedBook = response.data
       return response.data
     } catch (error) {
       console.error('Error while borrowing book:', error)
@@ -12,10 +11,9 @@ const transactionService = {
     }
   },
 
-  returnBook: async (returnData) => {
+  returnBook: async ({ transactionId }) => {
     try {
-      const { transactionId } = returnData
-      const response = await api.put(`/transactions/${transactionId}/return`, returnData)
+      const response = await api.put(`/transactions/${transactionId}/return`)
       return response.data
     } catch (error) {
       console.error('Error while returning book:', error)

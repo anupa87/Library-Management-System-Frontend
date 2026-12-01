@@ -1,9 +1,7 @@
 import axios from 'axios'
 
-const isLocal = process.env.NODE_ENV === 'development'
-const Backend_URL = isLocal
-  ? 'http://localhost:8080/api/v1'
-  : 'https://booksphere-backend.onrender.com/api/v1'
+// Set VITE_API_URL in .env.local to point at another backend
+const Backend_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1'
 
 const api = axios.create({
   baseURL: Backend_URL,

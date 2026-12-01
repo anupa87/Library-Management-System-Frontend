@@ -1,31 +1,30 @@
 import { useSelector } from 'react-redux'
 import Unauthorized from './Unauthorized'
-import Layout from '../components/common/Layout.jsx'
+import { Outlet } from 'react-router-dom'
 
-const AdminRoute = ({ element: Element }) => {
+const AdminRoute = () => {
   const { isAuthenticated, currentRole: role } = useSelector((state) => state.auth)
 
   if (isAuthenticated && role === 'ADMIN') {
-    return <Layout>{Element}</Layout>
+    return <Outlet />
   }
-  console.log('Access Denied')
   return <Unauthorized />
 }
 
-const UserRoute = ({ element: Element }) => {
+const UserRoute = () => {
   const { isAuthenticated, currentRole: role } = useSelector((state) => state.auth)
 
   if (isAuthenticated && role === 'USER') {
-    return <Layout>{Element}</Layout>
+    return <Outlet />
   }
   return <Unauthorized />
 }
 
-const CommonRoute = ({ element: Element }) => {
+const CommonRoute = () => {
   const { isAuthenticated } = useSelector((state) => state.auth)
 
   if (isAuthenticated) {
-    return <Layout>{Element}</Layout>
+    return <Outlet />
   }
   return <Unauthorized />
 }

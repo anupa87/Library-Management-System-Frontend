@@ -43,10 +43,8 @@ const Categories = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5)
 
   useEffect(() => {
-    if (status === 'idle') {
-      dispatch(getAllCategories())
-    }
-  }, [dispatch, status])
+    dispatch(getAllCategories())
+  }, [dispatch])
 
   if (status === 'loading') {
     return (

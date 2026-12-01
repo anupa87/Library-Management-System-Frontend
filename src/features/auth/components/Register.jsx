@@ -28,7 +28,6 @@ const Register = ({ modalOpen, onClose }) => {
     lastName: '',
     email: '',
     password: '',
-    role: 'USER'
   })
   const error = useSelector((state) => state.auth.error)
 
@@ -38,10 +37,9 @@ const Register = ({ modalOpen, onClose }) => {
 
   const handleRegister = async (e) => {
     e.preventDefault()
-    console.log('Register button clicked')
     try {
       dispatch(signupStart())
-      const response = await dispatch(signup({ ...formData, role: 'USER' }))
+      const response = await dispatch(signup(formData))
       navigate('/books')
     } catch (error) {
       dispatch(signupFail(error.message))
@@ -50,7 +48,6 @@ const Register = ({ modalOpen, onClose }) => {
 
   return (
     <Box>
-      vite
       <Dialog
         open={modalOpen}
         onClose={onClose}
@@ -95,17 +92,12 @@ const Register = ({ modalOpen, onClose }) => {
             <TextField
               label="Password"
               name="password"
+              type="password"
               value={formData.password}
               sx={{ marginBottom: '1rem' }}
               onChange={handleChange}
               fullWidth
             />
-            <FormControl fullWidth>
-              <InputLabel>Role</InputLabel>
-              <Select name="role" value={formData.role} onChange={handleChange} required>
-                <MenuItem value="USER">USER</MenuItem>
-              </Select>
-            </FormControl>
             <DialogActions sx={{ justifyContent: 'space-between', p: 3 }}>
               <Button
                 onClick={onClose}
