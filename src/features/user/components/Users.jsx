@@ -44,10 +44,8 @@ const Users = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5)
 
   useEffect(() => {
-    if (status === 'idle') {
-      dispatch(getAllUsers())
-    }
-  }, [dispatch, status])
+    dispatch(getAllUsers())
+  }, [dispatch])
 
   if (status === 'loading') {
     return (

@@ -44,10 +44,8 @@ const Books = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5)
 
   useEffect(() => {
-    if (status === 'idle') {
-      dispatch(getAllBooks())
-    }
-  }, [dispatch, status])
+    dispatch(getAllBooks())
+  }, [dispatch])
 
   if (status === 'loading') {
     return (
@@ -86,18 +84,16 @@ const Books = () => {
   }
 
   const handleConfirmDelete = () => {
-    dispatch(deleteBook(selectedBook.bookId))
-      .then(() => {
-        setIsConfirmationOpen(false)
-        setSnackbarMessage('Book deleted successfully')
-        setIsSnackbarOpen(true)
-        dispatch(getAllBooks())
-      })
-      .catch((error) => {
-        setIsConfirmationOpen(false)
-        setSnackbarMessage(`Error: ${error.message}`)
-        setIsSnackbarOpen(true)
-      })
+    dispatch(deleteBook(selectedBook.bookId)).then((result) => {
+      setIsConfirmationOpen(false)
+      setSnackbarMessage(
+        deleteBook.fulfilled.match(result)
+          ? 'Book deleted successfully'
+          : "Couldn't delete this book. Books with loan history are kept for the record."
+      )
+      setIsSnackbarOpen(true)
+      dispatch(getAllBooks())
+    })
   }
 
   const handleCancelDelete = () => {

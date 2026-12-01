@@ -107,7 +107,8 @@ export const signup = (user) => async (dispatch) => {
   dispatch(signupStart())
   try {
     const response = await authService.signup(user)
-    dispatch(signupSuccess(response))
+    // Sign in straight away so the new account gets a token for API calls
+    await dispatch(login({ email: user.email, password: user.password }))
     return response
   } catch (error) {
     dispatch(signupFail(error.message))

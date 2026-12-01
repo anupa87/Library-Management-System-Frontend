@@ -43,10 +43,8 @@ const Authors = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5)
 
   useEffect(() => {
-    if (status === 'idle') {
-      dispatch(getAllAuthors())
-    }
-  }, [dispatch, status])
+    dispatch(getAllAuthors())
+  }, [dispatch])
 
   if (status === 'loading') {
     return (
