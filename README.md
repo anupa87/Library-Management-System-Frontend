@@ -61,4 +61,4 @@ public/covers/  cover images for the demo books
 
 ## Background
 
-I built this during a full-stack bootcamp in 2023 and finished it in 2026. That pass fixed sign-up so it signs you in properly, made borrowing and returning work end to end, fixed the layout and the profile page, moved the API URL to configuration, and added CI.
+I built this during a full-stack bootcamp in 2023 and updated it in 2026. Update includes: fixed sign-up so it signs you in properly, made borrowing and returning work end to end, fixed the layout and the profile page, moved the API URL to configuration, and added CI.
