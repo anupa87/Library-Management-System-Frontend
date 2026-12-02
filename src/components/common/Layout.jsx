@@ -1,29 +1,28 @@
-import { Grid } from '@mui/material'
+import { Box } from '@mui/material'
 import Menu from './Menu'
 import { Outlet } from 'react-router-dom'
 import { ThemeProvider } from '@emotion/react'
 
 import theme from '../../styles/theme'
 
-const Layout = ({ CurrentUser }) => {
+// Side menu plus the routed page; the menu reserves its own width on larger screens
+const Layout = () => {
   return (
     <ThemeProvider theme={theme}>
-      <Grid container sx={{ padding: 0 }}>
-        <Grid item xs={12} md={1} sx={{ width: 'auto' }}>
-          <Menu foundUser={CurrentUser} />
-        </Grid>
-        <Grid
-          item
-          xs={12}
-          md={11}
+      <Box sx={{ display: 'flex' }}>
+        <Menu />
+        <Box
+          component="main"
           sx={{
-            mt: `calc(${theme.mixins.toolbar.minHeight}px)`,
-            width: 'auto',
-            px: 10
+            flexGrow: 1,
+            minWidth: 0,
+            px: { xs: 2, md: 6 },
+            pt: `calc(${theme.mixins.toolbar.minHeight}px + 24px)`,
+            pb: 4
           }}>
           <Outlet />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </ThemeProvider>
   )
 }
